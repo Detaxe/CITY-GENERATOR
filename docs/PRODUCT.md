@@ -1,28 +1,34 @@
 # City Generator
 
-City Generator is a Blender extension for building city districts from a small set of controls. An environment artist sets the size, the street dimensions, the building mix, and a seed. The same seed and the same settings rebuild the same district.
-
-The audience is environment artists, level designers, game developers, archviz artists, and generalists who need a district in a scene without modeling every building by hand.
+City Generator builds a city district inside Blender from size, street, building, and seed controls. Environment artists, level designers, game developers, archviz artists, and generalists can start from that district and keep editing it by hand.
 
 ## What the artist controls
 
-- A grid of blocks and streets, fitted inside a maximum city size.
-- Carriageway width, sidewalks, and lane count.
-- Which of residential, commercial, and office buildings may appear, and how dense the parcels are.
-- Floor limits and an architectural style. A style changes proportions, roofs, windows, balconies, and colors. It is a rule set, not a material preset.
-- Separate seeds for the layout, the buildings, and the street details, all derived from one global seed.
-- Preview or final detail, saved with the scene.
+- Grid or radial layout, city size, block size, and parcel variation. Street centerlines on a grid stay on the measured pitch. Variation only splits land inside a block.
+- Main, secondary, local, and alley widths. A narrower class stays inside the same corridor, so blocks do not jump when a street changes class.
+- Sidewalks, curbs (the sidewalk is the raised edge), junctions, and lane markings.
+- Residential, commercial, office, industrial, and mixed-use buildings, density, floor limits, and variation.
+- Modern, European, Industrial, or Suburban rules for height, bays, windows, balconies, roofs, and colors.
+- Trees, lights, benches, signs, fences, stops, and one parking lot.
+- Preview or Final quality, and Low, Medium, or High geometry detail. Preview will not build the High trim set. The plan of the city stays the same.
+- One global seed. Layout, buildings, and details are derived from it and do not share a random stream.
 
-## What this version is
+## Scene contents
 
-Version 0.1.0 is the foundation. The sidebar, the seeds, the style rules, the grid measurements, and the collection map are in place and tested. The extension does not yet build road or building meshes. There is no Generate button until that mesh stage exists.
+Generated objects live in `City_Generated`:
 
-The default setup is a 2 by 2 block district: 120 by 140 meters of city, 32 by 40 meter blocks, an 8 meter carriageway, and 2 meter sidewalks. The streets that fit use 100 by 116 meters. The rest of the requested size stays empty so the grid is not stretched.
+- Infrastructure: Roads, Sidewalks, Intersections
+- Blocks
+- Buildings: Residential, Commercial, Office, Industrial, Mixed_Use
+- Vegetation
+- Street_Props
 
-## What it will not become
+Clear Generated and a partial regenerate only delete data-blocks this add-on tagged. An artist object inside the city tree is moved to the scene root and kept.
 
-This is a tool for 3D environments, not an architectural CAD system. It will not produce construction documents, accurate surveys, or traffic simulation. Radial and organic street patterns, alleys, custom style files, and game-engine export are later work. They have a place in the data model so the grid stage does not have to be rewritten to add them.
+## What this is not
+
+This is a tool for 3D environments, not architectural CAD. It does not produce construction documents, surveys, or traffic simulation. There is no organic street layout. A scene holds one generated city. Game-engine export is left to Blender.
 
 ## License
 
-City Generator is free software under GPL-3.0-or-later, the same terms Blender extensions use when they call the Blender API.
+GPL-3.0-or-later, because the extension calls the Blender API.
