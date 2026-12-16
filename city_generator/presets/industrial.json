@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "industrial",
+  "label": "Industrial",
+  "description": "Low sheds, tall bays, and high windows on deep footprints.",
+  "floor_height": 4.8,
+  "ground_floor_scale": 1.0,
+  "floors": {"min": 1, "max": 2},
+  "roof": "shed",
+  "roof_variants": ["shed"],
+  "footprint": "rectangular",
+  "facade": {
+    "bay_width": 6.0,
+    "pier_width": 0.35,
+    "window_width": 5.0,
+    "window_height_ratio": 0.35,
+    "sill_height": 2.4,
+    "recess": 0.05,
+    "cornice_height": 0.08,
+    "parapet_height": 0.2,
+    "balcony_probability": 0.0,
+    "balcony_depth": 0.0,
+    "entrance_width": 3.0,
+    "entrance_height": 3.2
+  },
+  "proportions": {
+    "depth_to_width": [0.8, 2.0],
+    "podium_floors": [0, 0]
+  },
+  "materials": {
+    "wall": [0.45, 0.46, 0.47],
+    "trim": [0.3, 0.32, 0.34],
+    "glass": [0.25, 0.32, 0.34],
+    "roof": [0.32, 0.34, 0.36],
+    "metal": [0.4, 0.42, 0.44]
+  },
+  "density_bias": 0.5,
+  "setback": 1.5
+}

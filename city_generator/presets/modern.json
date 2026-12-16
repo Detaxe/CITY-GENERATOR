@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "modern",
+  "label": "Modern",
+  "description": "Flat roofs, wide glazing, and thin piers on simple masses.",
+  "floor_height": 3.3,
+  "ground_floor_scale": 1.4,
+  "floors": {"min": 3, "max": 12},
+  "roof": "flat",
+  "roof_variants": ["flat"],
+  "footprint": "rectangular",
+  "facade": {
+    "bay_width": 3.0,
+    "pier_width": 0.2,
+    "window_width": 2.2,
+    "window_height_ratio": 0.78,
+    "sill_height": 0.05,
+    "recess": 0.08,
+    "cornice_height": 0.12,
+    "parapet_height": 0.35,
+    "balcony_probability": 0.12,
+    "balcony_depth": 0.9,
+    "entrance_width": 2.2,
+    "entrance_height": 2.7
+  },
+  "proportions": {
+    "depth_to_width": [0.6, 1.4],
+    "podium_floors": [0, 1]
+  },
+  "materials": {
+    "wall": [0.78, 0.79, 0.8],
+    "trim": [0.92, 0.92, 0.93],
+    "glass": [0.16, 0.22, 0.26],
+    "roof": [0.22, 0.23, 0.25],
+    "metal": [0.55, 0.57, 0.6]
+  },
+  "density_bias": 0.85,
+  "setback": 0.0
+}
