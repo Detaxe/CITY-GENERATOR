@@ -1,0 +1,12 @@
+schema_version = "1.0.0"
+id = "city_generator"
+version = "1.0.0"
+name = "City Generator"
+tagline = "Procedural city districts with reproducible layout controls"
+maintainer = "Detaxe"
+type = "add-on"
+website = "https://github.com/Detaxe/CITY-GENERATOR"
+tags = ["3D View", "Object", "Mesh"]
+blender_version_min = "4.5.0"
+license = ["SPDX:GPL-3.0-or-later"]
+copyright = ["2026 Detaxe"]

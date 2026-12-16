@@ -1,0 +1,39 @@
+{
+  "kind": "city_generator_setup",
+  "version": 1,
+  "name": "Suburban Close",
+  "description": "Low houses, deep setbacks, and trees along local streets.",
+  "settings": {
+    "layout_type": "grid",
+    "city_width": 170,
+    "city_length": 160,
+    "block_width": 34,
+    "block_length": 30,
+    "road_width": 7,
+    "sidewalk_width": 2.0,
+    "lane_count": 2,
+    "block_variation": 0.5,
+    "density": 0.55,
+    "building_types": [
+      "residential",
+      "commercial"
+    ],
+    "min_floors": 1,
+    "max_floors": 2,
+    "floor_height": 3.2,
+    "building_variation": 0.6,
+    "style_id": "suburban",
+    "quality": "final",
+    "geometry_detail": "medium",
+    "use_instancing": true,
+    "place_trees": true,
+    "place_lights": true,
+    "place_furniture": true,
+    "road_markings": true,
+    "build_intersections": true,
+    "global_seed": 8,
+    "use_local": true,
+    "use_alleys": true,
+    "place_parking": true
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "kind": "city_generator_setup",
+  "version": 1,
+  "name": "European Quarter",
+  "description": "Hip and gable roofs, deeper cornices, and narrower parcel rhythm.",
+  "settings": {
+    "layout_type": "grid",
+    "city_width": 170,
+    "city_length": 190,
+    "block_width": 28,
+    "block_length": 36,
+    "road_width": 8.0,
+    "sidewalk_width": 2.0,
+    "lane_count": 2,
+    "block_variation": 0.58,
+    "density": 0.84,
+    "building_types": [
+      "residential",
+      "commercial",
+      "mixed",
+      "office"
+    ],
+    "min_floors": 3,
+    "max_floors": 6,
+    "floor_height": 3.2,
+    "building_variation": 0.66,
+    "style_id": "european",
+    "quality": "final",
+    "geometry_detail": "high",
+    "use_instancing": true,
+    "place_trees": true,
+    "place_lights": true,
+    "place_furniture": true,
+    "road_markings": true,
+    "build_intersections": true,
+    "global_seed": 11,
+    "use_local": true,
+    "use_alleys": true,
+    "place_parking": true
+  }
+}
