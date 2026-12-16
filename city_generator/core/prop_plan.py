@@ -33,11 +33,12 @@ def plan_props(spec: CitySpec, district: District, detail_seed: int, features: d
     detailed = bool(features.get("prop_detail"))
     stream = Stream(detail_seed)
     instances: list[PropInstance] = []
-    tree_cap = 48 if detailed else 18
-    light_cap = 36 if detailed else 14
-    bench_cap = 10 if detailed else 4
-    sign_cap = 8 if detailed else 3
-    stop_cap = 2 if detailed else 1
+    span = max(1, len(district.samples))
+    tree_cap = min(180 if detailed else 48, max(12, span // 2))
+    light_cap = min(120 if detailed else 36, max(8, span // 3))
+    bench_cap = min(28 if detailed else 8, max(4, span // 12))
+    sign_cap = min(16 if detailed else 4, max(3, span // 16))
+    stop_cap = 4 if detailed else 1
     trees = lights = benches = signs = stops = 0
     for sample in district.samples:
         fork = stream.fork("sample", round(sample.x, 2), round(sample.y, 2))

@@ -28,9 +28,10 @@ def prop_prototypes(detailed: bool) -> dict[str, Draft]:
 
 def _tree(steps: int) -> Draft:
     draft = Draft()
-    _cylinder(draft, 0.0, 0.0, 0.0, 1.5, 0.14, steps, "bark")
-    _icosphere(draft, 0.0, 0.0, 2.15, 0.85, max(1, steps // 3), "leaf")
-    _icosphere(draft, 0.15, 0.1, 2.7, 0.62, max(1, steps // 3), "leaf")
+    _cylinder(draft, 0.0, 0.0, 0.0, 1.7, 0.16, steps, "bark")
+    _icosphere(draft, 0.0, 0.0, 2.25, 0.95, max(1, steps // 3), "leaf")
+    _icosphere(draft, 0.28, 0.12, 2.85, 0.62, max(1, steps // 3), "leaf")
+    _icosphere(draft, -0.22, -0.08, 2.55, 0.5, max(1, steps // 3), "leaf")
     return draft
 
 

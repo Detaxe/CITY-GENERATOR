@@ -8,7 +8,7 @@ City Generator builds a city district inside Blender from size, street, building
 - Main, secondary, local, and alley widths. A narrower class stays inside the same corridor, so blocks do not jump when a street changes class.
 - Sidewalks, curbs (the sidewalk is the raised edge), junctions, and lane markings.
 - Residential, commercial, office, industrial, and mixed-use buildings, density, floor limits, and variation.
-- Modern, European, Industrial, or Suburban rules for height, bays, windows, balconies, roofs, and colors.
+- Modern, European, Industrial, or Suburban rules for height, bays, windows, balconies, roofs, massing, and procedural materials.
 - Trees, lights, benches, signs, fences, stops, and one parking lot.
 - Preview or Final quality, and Low, Medium, or High geometry detail. Preview will not build the High trim set. The plan of the city stays the same.
 - One global seed. Layout, buildings, and details are derived from it and do not share a random stream.

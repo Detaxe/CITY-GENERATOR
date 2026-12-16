@@ -3,5 +3,5 @@
 
 """City generation core.
 
-Modules in this package, except scene_manager, do not import bpy.
+scene_manager, realize, and material_shaders are the modules that import bpy.
 """

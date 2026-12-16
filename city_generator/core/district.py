@@ -32,7 +32,7 @@ from .geometry import (
 from .grid_metrics import block_spans, plan_grid, road_centers
 from .random_utils import Stream
 
-MAX_BLOCKS = 36
+MAX_BLOCKS = 64
 ROAD_Z = (0.0, 0.05)
 WALK_Z = (0.0, 0.18)
 MARK_Z = (0.052, 0.068)

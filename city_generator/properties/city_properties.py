@@ -212,7 +212,7 @@ class CityGeneratorSettings(bpy.types.PropertyGroup):
     )
     building_variation: bpy.props.FloatProperty(
         name="Variation",
-        description="How far buildings may differ inside the style rules",
+        description="How far footprints, roofs, and building silhouettes may differ inside the style",
         default=BUILDING_VARIATION,
         min=0.0,
         max=1.0,

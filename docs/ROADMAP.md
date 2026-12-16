@@ -9,7 +9,8 @@ Shipped in this version:
 - Generate, Regenerate (all, buildings, details), Clear, Load Preset, Save Preset, and preset files.
 - Grid and radial layouts. Main, secondary, local, and alley streets, sidewalks, junctions, markings.
 - Parcels, yards, and one parking lot.
-- Five building types and four styles, with facade and roof meshes.
+- Five building types and four styles, with compound masses and facade meshes.
+- Procedural brick, plaster, panel, tile, asphalt, and glass materials.
 - Trees, lights, benches, signs, fences, stops, and stall markings.
 - Independent layout, building, and detail seeds. Locked buildings survive a building rebuild.
 - Preview and Final quality. Instanced props. Tagged collections.
@@ -18,7 +19,7 @@ Not in 1.0:
 
 - Organic streets.
 - More than one generated city in a scene.
-- More than 36 blocks.
+- More than 64 blocks.
 - Geometry Nodes setups.
 - Custom style authoring in the UI.
 - Game-engine export.
