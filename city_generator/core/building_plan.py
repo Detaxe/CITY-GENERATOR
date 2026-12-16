@@ -61,6 +61,8 @@ class BuildingPlan:
     curtain: bool
     shade: str
     style_id: str
+    massing: str
+    anchor: int
 
     def contains(self, x: float, y: float, margin: float = 0.05) -> bool:
         return point_in_polygon(x, y, self.corners) or _near_edge(x, y, self.corners, margin)
@@ -157,6 +159,7 @@ def _plan_parcel(spec: CitySpec, style: Style, parcel: Parcel, stream: Stream, f
         window_height = max(0.4, floor_height - sill - 0.15)
     entrance_height = min(facade.entrance_height * scale, ground_height - 0.05)
     balconies = _balconies(kind, floors, facade.balcony_probability, facade.balcony_depth, stream.fork("balcony"))
+    massing, anchor = _massing(kind, floors, width, depth, style, stream.fork("massing"), spec.building_variation)
     return BuildingPlan(
         parcel_id=parcel.id,
         kind=kind,
@@ -187,6 +190,8 @@ def _plan_parcel(spec: CitySpec, style: Style, parcel: Parcel, stream: Stream, f
         curtain=kind == "office",
         shade=stream.fork("shade").choice(("a", "b", "c")),
         style_id=style.id,
+        massing=massing,
+        anchor=anchor,
     )
 
 
@@ -253,6 +258,45 @@ def _podium(style: Style, floors: int, stream: Stream) -> int:
     if high <= 0:
         return 0
     return stream.randint(low, high)
+
+
+def _massing(kind: str, floors: int, width: float, depth: float, style: Style, stream: Stream, variation: float) -> tuple[str, int]:
+    """Pick a silhouette. Low variation stays a single bar so a strict setup stays calm."""
+    anchor = -1 if stream.random() < 0.5 else 1
+    if variation < 0.12:
+        return "bar", anchor
+    wide = width >= 11.0 and depth >= 7.5
+    tall = floors >= 5 and min(width, depth) >= 8.0
+    options = ["bar", "bar"]
+    if style.id == "modern":
+        if tall:
+            options.extend(("setback", "setback", "tower", "tower"))
+        if wide and floors >= 4:
+            options.append("wing")
+    elif style.id == "european":
+        if wide:
+            options.extend(("row", "row", "wing", "wing"))
+        if floors >= 4:
+            options.append("setback")
+    elif style.id == "suburban":
+        if width >= 9.0 and depth >= 7.0:
+            options.extend(("wing", "wing", "row" if width >= 12.0 else "wing"))
+    elif depth >= 9.0 and width >= 8.0:
+        options.extend(("wing", "wing"))
+    if kind == "office" and tall:
+        options.extend(("tower", "setback"))
+    if kind == "industrial":
+        options = [item for item in options if item in {"bar", "wing"}] or ["bar"]
+    mode = stream.choice(tuple(options))
+    if mode == "tower" and not tall:
+        mode = "setback" if floors >= 4 else "bar"
+    if mode == "row" and width < 12.0:
+        mode = "wing" if wide else "bar"
+    if mode == "setback" and floors < 4:
+        mode = "bar"
+    if mode == "wing" and (width < 8.0 or depth < 7.0):
+        mode = "bar"
+    return mode, anchor
 
 
 def _roof(style: Style, kind: str, stream: Stream, variation: float) -> str:

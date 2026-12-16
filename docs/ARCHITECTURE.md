@@ -9,7 +9,8 @@ The add-on is a Blender extension (`blender_manifest.toml`, schema 1.0.0) for Bl
 - `core/grid_metrics.py` — the grid contract: corridor, pitch, centerlines, block spans.
 - `core/district.py` — roads, sidewalks, junctions, parcels, and sidewalk samples for grid and radial. No Blender types.
 - `core/building_plan.py` — one building instruction per parcel, forked from the building seed.
-- `core/facade_mesh.py`, `core/prop_mesh.py`, `core/prop_plan.py` — mesh drafts and prop instances.
+- `core/facade_mesh.py`, `core/prop_mesh.py`, `core/prop_plan.py` — mesh drafts and prop instances. Massing is a bar, setback, tower, wing, or row, still inside the parcel rectangle.
+- `core/material_shaders.py` — procedural Principled graphs. This module imports `bpy`.
 - `core/features.py` — which trim Preview and Final actually build.
 - `core/presets.py` — city setup JSON. Style JSON stays in `presets/` and is not a city setup. City setups live in `city_presets/`.
 - `core/styles.py` — the four architectural rule files.
@@ -21,7 +22,7 @@ Geometry Nodes are not used. A curve holds the hidden centerlines. Buildings are
 
 ## Seeds
 
-`SeedSet.from_global` hashes `("city_generator", GENERATOR_VERSION, global_seed)` and then derives layout, building, and detail seeds. `GENERATOR_VERSION` is `1.0.0`. Bump it when the generator changes so an old seed is not mistaken for the new mesh.
+`SeedSet.from_global` hashes `("city_generator", GENERATOR_VERSION, global_seed)` and then derives layout, building, and detail seeds. `GENERATOR_VERSION` is `1.1.0`. Bump it when the generator changes so an old seed is not mistaken for the new mesh. 1.1 changes building silhouettes and materials, so the same global seed does not rebuild a 1.0 city.
 
 The layout seed used for the current streets is stored on the scene as text (`cg_layout_seed`) because it does not fit a Blender integer property. `cg_layout_sig` is the street settings. Regenerate Buildings or Details reuses that seed when the signature still matches. A layout change rebuilds the whole city. Full Generate stores the current layout seed and clears locks.
 

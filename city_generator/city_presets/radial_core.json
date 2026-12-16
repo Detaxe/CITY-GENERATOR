@@ -5,8 +5,8 @@
   "description": "Ring roads and spokes around a plaza, large enough for a full block.",
   "settings": {
     "layout_type": "radial",
-    "city_width": 240,
-    "city_length": 240,
+    "city_width": 320,
+    "city_length": 320,
     "block_width": 36,
     "block_length": 28,
     "road_width": 8.0,

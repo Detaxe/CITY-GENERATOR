@@ -7,7 +7,7 @@
   "ground_floor_scale": 1.2,
   "floors": {"min": 3, "max": 6},
   "roof": "hip",
-  "roof_variants": ["hip", "gable"],
+  "roof_variants": ["hip", "gable", "mansard"],
   "footprint": "rectangular",
   "facade": {
     "bay_width": 2.2,

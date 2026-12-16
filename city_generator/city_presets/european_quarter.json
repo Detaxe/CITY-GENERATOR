@@ -5,8 +5,8 @@
   "description": "Hip and gable roofs, deeper cornices, and narrower parcel rhythm.",
   "settings": {
     "layout_type": "grid",
-    "city_width": 170,
-    "city_length": 190,
+    "city_width": 240,
+    "city_length": 250,
     "block_width": 28,
     "block_length": 36,
     "road_width": 8.0,

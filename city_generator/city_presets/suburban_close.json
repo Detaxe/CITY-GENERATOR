@@ -5,8 +5,8 @@
   "description": "Low houses, deep setbacks, and trees along local streets.",
   "settings": {
     "layout_type": "grid",
-    "city_width": 170,
-    "city_length": 160,
+    "city_width": 220,
+    "city_length": 200,
     "block_width": 34,
     "block_length": 30,
     "road_width": 7,

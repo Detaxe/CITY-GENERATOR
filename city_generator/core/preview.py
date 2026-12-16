@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from .contracts import GEOMETRY_DETAILS, LAYOUT_GRID, LAYOUT_RADIAL, QUALITIES, CitySpec
 from .errors import CityGeneratorError
+from .district import MAX_BLOCKS
 from .grid_metrics import plan_grid
 from .styles import Style, resolved_floor_range
 
@@ -69,9 +70,9 @@ def preview_city(spec: CitySpec, known_style_ids: tuple[str, ...]) -> CityPrevie
             count_y = plan.count_y
             extent_x = plan.extent_x
             extent_y = plan.extent_y
-            if count_x * count_y > 36:
+            if count_x * count_y > MAX_BLOCKS:
                 issues.append(
-                    f"This grid is {count_x * count_y} blocks. Use at most 36, or larger blocks."
+                    f"This grid is {count_x * count_y} blocks. Use at most {MAX_BLOCKS}, or larger blocks."
                 )
     if spec.density < 0.0 or spec.density > 1.0:
         issues.append("Density must be from 0 to 1.")

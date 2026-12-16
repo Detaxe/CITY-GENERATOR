@@ -5,8 +5,8 @@
   "description": "Shed roofs, wide bays, and a parking court.",
   "settings": {
     "layout_type": "grid",
-    "city_width": 200,
-    "city_length": 180,
+    "city_width": 250,
+    "city_length": 220,
     "block_width": 40,
     "block_length": 48,
     "road_width": 8.0,

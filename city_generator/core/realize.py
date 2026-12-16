@@ -20,6 +20,7 @@ from .errors import CityGeneratorError
 from .facade_mesh import building_draft
 from .features import mesh_features
 from .geometry import Draft, Poly
+from .material_shaders import city_family, configure_material, facade_family
 from .prop_mesh import prop_prototypes
 from .prop_plan import plan_props
 from .random_utils import SeedSet
@@ -78,8 +79,27 @@ _TYPE_TINT = {
     "industrial": (0.75, 0.78, 0.8),
     "mixed": (0.98, 0.86, 0.74),
 }
-_PART_ROUGH = {"wall": 0.74, "trim": 0.46, "glass": 0.06, "roof": 0.58, "metal": 0.32, "sign": 0.38}
-_PART_METAL = {"wall": 0.0, "trim": 0.04, "glass": 0.12, "roof": 0.02, "metal": 0.72, "sign": 0.0}
+_PART_ROUGH = {
+    "wall": 0.74,
+    "wall_alt": 0.74,
+    "trim": 0.46,
+    "glass": 0.05,
+    "glass_lit": 0.22,
+    "roof": 0.55,
+    "metal": 0.32,
+    "sign": 0.38,
+}
+_PART_METAL = {
+    "wall": 0.0,
+    "wall_alt": 0.0,
+    "trim": 0.04,
+    "glass": 0.0,
+    "glass_lit": 0.0,
+    "roof": 0.04,
+    "metal": 0.78,
+    "sign": 0.0,
+}
+_PART_EMIT = {"glass_lit": 2.6, "sign": 0.4}
 
 
 def realize_city(scene, spec: CitySpec, scope: str = "all") -> str:
@@ -326,7 +346,12 @@ def _recalc_normals(mesh) -> None:
 
 
 def _city_materials() -> dict[str, bpy.types.Material]:
-    return {name: _ensure_material(f"CG_{name}", color, rough, metal, emission) for name, (color, rough, metal, emission) in _CITY_COLORS.items() if name in _SURFACE_MAT.values() or name in {"grass", "lot", "parking"}}
+    needed = set(_SURFACE_MAT.values()) | {"grass", "lot", "parking"}
+    return {
+        name: _ensure_material(f"CG_{name}", color, rough, metal, emission, city_family(name))
+        for name, (color, rough, metal, emission) in _CITY_COLORS.items()
+        if name in needed
+    }
 
 
 def _prop_materials() -> dict[str, bpy.types.Material]:
@@ -343,7 +368,9 @@ def _prop_materials() -> dict[str, bpy.types.Material]:
     materials = {}
     for draft_name, color_name in mapping.items():
         color, rough, metal, emission = _CITY_COLORS[color_name]
-        materials[draft_name] = _ensure_material(f"CG_{color_name}", color, rough, metal, emission)
+        materials[draft_name] = _ensure_material(
+            f"CG_{color_name}", color, rough, metal, emission, city_family(color_name)
+        )
     return materials
 
 
@@ -357,7 +384,21 @@ def _building_materials(plan) -> dict[str, bpy.types.Material]:
     roof = _mix(style.materials["roof"], shade, (1.0, 1.0, 1.0))
     metal = _mix(style.materials["metal"], 1.0, (1.0, 1.0, 1.0))
     sign = (min(1.0, 0.15 + trim[0]), min(1.0, 0.35 + trim[1] * 0.4), min(1.0, 0.28 + trim[2] * 0.3))
-    colors = {"wall": wall, "trim": trim, "glass": glass, "roof": roof, "metal": metal, "sign": sign}
+    glass_lit = (
+        min(1.0, 0.62 + glass[0] * 0.15),
+        min(1.0, 0.36 + glass[1] * 0.1),
+        min(1.0, 0.14 + glass[2] * 0.08),
+    )
+    colors = {
+        "wall": wall,
+        "wall_alt": _shift_color(wall),
+        "trim": trim,
+        "glass": glass,
+        "glass_lit": glass_lit,
+        "roof": roof,
+        "metal": metal,
+        "sign": sign,
+    }
     materials = {}
     prefix = f"CG_{plan.style_id}_{plan.kind}_{plan.shade}"
     for part, color in colors.items():
@@ -366,7 +407,8 @@ def _building_materials(plan) -> dict[str, bpy.types.Material]:
             color,
             _PART_ROUGH[part],
             _PART_METAL[part],
-            0.0,
+            _PART_EMIT.get(part, 0.0),
+            facade_family(plan.style_id, plan.shade, part),
         )
     return materials
 
@@ -375,7 +417,16 @@ def _mix(color: tuple[float, float, float], shade: float, tint: tuple[float, flo
     return tuple(max(0.0, min(1.0, channel * shade * tint_channel)) for channel, tint_channel in zip(color, tint))
 
 
-def _ensure_material(name: str, color, roughness: float, metallic: float, emission: float):
+def _shift_color(color: tuple[float, float, float]) -> tuple[float, float, float]:
+    red, green, blue = color
+    return (
+        max(0.0, min(1.0, red * 0.9 + 0.07)),
+        max(0.0, min(1.0, green * 0.82 + 0.03)),
+        max(0.0, min(1.0, blue * 0.74 + 0.02)),
+    )
+
+
+def _ensure_material(name: str, color, roughness: float, metallic: float, emission: float, family: str = "flat"):
     mat = bpy.data.materials.get(name)
     if mat is not None and not is_generated(mat):
         name = name + "_City"
@@ -383,37 +434,5 @@ def _ensure_material(name: str, color, roughness: float, metallic: float, emissi
     if mat is None:
         mat = bpy.data.materials.new(name)
         mark_generated(mat, "material")
-    _configure_material(mat, color, roughness, metallic, emission)
+    configure_material(mat, color, roughness, metallic, emission, family)
     return mat
-
-
-def _configure_material(mat, color, roughness: float, metallic: float, emission: float) -> None:
-    mat.diffuse_color = (color[0], color[1], color[2], 1.0)
-    if hasattr(mat, "use_nodes"):
-        mat.use_nodes = True
-    tree = mat.node_tree
-    if tree is None:
-        return
-    principled = next((node for node in tree.nodes if node.type == "BSDF_PRINCIPLED"), None)
-    if principled is None:
-        return
-    _set_input(principled, "Base Color", (color[0], color[1], color[2], 1.0))
-    _set_input(principled, "Roughness", roughness)
-    _set_input(principled, "Metallic", metallic)
-    if "Specular IOR Level" in principled.inputs:
-        principled.inputs["Specular IOR Level"].default_value = 0.45
-    elif "Specular" in principled.inputs:
-        principled.inputs["Specular"].default_value = 0.45
-    if emission > 0.0:
-        emission_color = (color[0], color[1], color[2], 1.0)
-        if "Emission Color" in principled.inputs:
-            principled.inputs["Emission Color"].default_value = emission_color
-        elif "Emission" in principled.inputs:
-            principled.inputs["Emission"].default_value = emission_color
-        _set_input(principled, "Emission Strength", emission)
-
-
-def _set_input(node, name: str, value) -> None:
-    socket = node.inputs.get(name)
-    if socket is not None:
-        socket.default_value = value
