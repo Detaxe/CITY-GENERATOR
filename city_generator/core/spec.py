@@ -51,7 +51,7 @@ def default_city_spec() -> CitySpec:
         use_instancing=True,
         place_trees=True,
         place_lights=True,
-        place_furniture=False,
+        place_furniture=True,
         road_markings=True,
         build_intersections=True,
         global_seed=GLOBAL_SEED,
@@ -63,9 +63,11 @@ def spec_from_settings(settings: object) -> CitySpec:
     building_types = tuple(
         name
         for name, enabled in (
-            ("residential", settings.use_residential),
-            ("commercial", settings.use_commercial),
-            ("office", settings.use_office),
+            ("residential", _flag(settings, "use_residential", True)),
+            ("commercial", _flag(settings, "use_commercial", True)),
+            ("office", _flag(settings, "use_office", True)),
+            ("industrial", _flag(settings, "use_industrial", False)),
+            ("mixed", _flag(settings, "use_mixed", False)),
         )
         if enabled
     )
@@ -95,4 +97,13 @@ def spec_from_settings(settings: object) -> CitySpec:
         road_markings=bool(settings.road_markings),
         build_intersections=bool(settings.build_intersections),
         global_seed=int(settings.global_seed),
+        use_local=_flag(settings, "use_local", True),
+        use_alleys=_flag(settings, "use_alleys", True),
+        place_parking=_flag(settings, "place_parking", True),
     )
+
+
+def _flag(settings: object, name: str, default: bool) -> bool:
+    if not hasattr(settings, name):
+        return default
+    return bool(getattr(settings, name))

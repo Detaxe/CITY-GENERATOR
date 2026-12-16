@@ -30,5 +30,6 @@ class CITYGEN_OT_clear_city(bpy.types.Operator):
             traceback.print_exc()
             self.report({"ERROR"}, f"Could not clear the generated city: {exc}")
             return {"CANCELLED"}
+        context.scene.city_generator.status_message = report.message()
         self.report({"INFO"}, report.message())
         return {"FINISHED"}

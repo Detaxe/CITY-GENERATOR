@@ -47,8 +47,45 @@ def ensure_city_hierarchy(scene) -> bpy.types.Collection:
     return root
 
 
+def collection_for(scene, role: str):
+    """Return the generated collection for a role, creating the tree if needed."""
+    ensure_city_hierarchy(scene)
+    col = _find_role(scene, role)
+    if col is None:
+        raise CityGeneratorError(f"The city is missing the {role} collection.")
+    return col
+
+
+def clear_generated_roles(scene, roles, *, keep_locked: bool = False) -> int:
+    """Delete generated objects in these roles. Collections stay.
+
+    A generated object that is also linked into an artist collection is
+    unlinked from the city and kept. Locked buildings stay when keep_locked
+    is set. This does not remove the stored layout seed.
+    """
+    wanted = set(roles)
+    removed = 0
+    for obj in list(scene.objects):
+        if not _alive(obj) or not is_generated(obj):
+            continue
+        if obj.get(ROLE_KEY) not in wanted:
+            continue
+        if keep_locked and bool(obj.get("city_generator_locked")):
+            continue
+        outside = [col for col in obj.users_collection if not is_generated(col)]
+        if outside:
+            for col in list(obj.users_collection):
+                if is_generated(col) and obj.name in col.objects:
+                    col.objects.unlink(obj)
+            continue
+        _delete_generated_object(obj)
+        removed += 1
+    return removed
+
+
 def clear_generated_city(scene) -> ClearReport:
     """Remove generated collections in this scene and keep everything else."""
+    _drop_layout_keys(scene)
     scene_cols = _scene_collections(scene)
     removal = {col for col in scene_cols if is_generated(col)}
     if not removal:
@@ -73,6 +110,15 @@ def _ensure_children(scene, parent) -> None:
             existing = _new_collection(child_role)
             parent.children.link(existing)
         _ensure_children(scene, existing)
+
+
+def _drop_layout_keys(scene) -> None:
+    for key in ("cg_layout_seed", "cg_layout_sig"):
+        try:
+            if key in scene:
+                del scene[key]
+        except (KeyError, TypeError):
+            continue
 
 
 def _find_role(scene, role: str):

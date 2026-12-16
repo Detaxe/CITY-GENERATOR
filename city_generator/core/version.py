@@ -9,5 +9,5 @@ Bump it when a generation algorithm changes so an old seed cannot be mistaken
 for the new mesh.
 """
 
-ADDON_VERSION = "0.1.0"
-GENERATOR_VERSION = "0.1.0"
+ADDON_VERSION = "1.0.0"
+GENERATOR_VERSION = "1.0.0"

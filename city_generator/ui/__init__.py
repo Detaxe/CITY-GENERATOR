@@ -6,6 +6,7 @@ from .panels import (
     CITYGEN_PT_city,
     CITYGEN_PT_details,
     CITYGEN_PT_layout,
+    CITYGEN_PT_presets,
     CITYGEN_PT_quality,
     CITYGEN_PT_roads,
 )
@@ -15,6 +16,7 @@ __all__ = [
     "CITYGEN_PT_city",
     "CITYGEN_PT_details",
     "CITYGEN_PT_layout",
+    "CITYGEN_PT_presets",
     "CITYGEN_PT_quality",
     "CITYGEN_PT_roads",
 ]

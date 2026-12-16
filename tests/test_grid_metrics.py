@@ -59,7 +59,7 @@ class TestGridPlan(unittest.TestCase):
         spec = replace(default_city_spec(), layout_type="radial")
         with self.assertRaises(CityGeneratorError) as caught:
             plan_grid(spec)
-        self.assertIn("Grid is the only layout", str(caught.exception))
+        self.assertIn("plan_grid measures grid layouts only", str(caught.exception))
 
     def test_default_centerlines_and_blocks_do_not_overlap(self):
         plan = plan_grid(default_city_spec())

@@ -1,0 +1,42 @@
+{
+  "kind": "city_generator_setup",
+  "version": 1,
+  "name": "Radial Core",
+  "description": "Ring roads and spokes around a plaza, large enough for a full block.",
+  "settings": {
+    "layout_type": "radial",
+    "city_width": 240,
+    "city_length": 240,
+    "block_width": 36,
+    "block_length": 28,
+    "road_width": 8.0,
+    "sidewalk_width": 2.0,
+    "lane_count": 2,
+    "block_variation": 0.55,
+    "density": 0.8,
+    "building_types": [
+      "residential",
+      "commercial",
+      "office",
+      "industrial",
+      "mixed"
+    ],
+    "min_floors": 3,
+    "max_floors": 8,
+    "floor_height": 3.2,
+    "building_variation": 0.65,
+    "style_id": "modern",
+    "quality": "final",
+    "geometry_detail": "high",
+    "use_instancing": true,
+    "place_trees": true,
+    "place_lights": true,
+    "place_furniture": true,
+    "road_markings": true,
+    "build_intersections": true,
+    "global_seed": 5,
+    "use_local": true,
+    "use_alleys": true,
+    "place_parking": true
+  }
+}

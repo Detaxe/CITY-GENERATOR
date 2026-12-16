@@ -53,7 +53,7 @@ def street_corridor(road_width: float, sidewalk_width: float) -> float:
 def plan_grid(spec: CitySpec) -> GridPlan:
     """Fit as many whole blocks as the city size allows."""
     if spec.layout_type != LAYOUT_GRID:
-        raise CityGeneratorError("Grid is the only layout available in this version.")
+        raise CityGeneratorError("plan_grid measures grid layouts only.")
     _require_finite_size("City width", spec.city_width)
     _require_finite_size("City length", spec.city_length)
     _require_finite_size("Block width", spec.block_width)

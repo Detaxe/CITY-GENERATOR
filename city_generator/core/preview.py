@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .contracts import GEOMETRY_DETAILS, QUALITIES, CitySpec
+from .contracts import GEOMETRY_DETAILS, LAYOUT_GRID, LAYOUT_RADIAL, QUALITIES, CitySpec
 from .errors import CityGeneratorError
 from .grid_metrics import plan_grid
 from .styles import Style, resolved_floor_range
@@ -20,8 +20,11 @@ class CityPreview:
     extent_x: float
     extent_y: float
     issues: tuple[str, ...]
+    lines: tuple[str, ...] = ()
 
     def summary_lines(self, spec: CitySpec) -> tuple[str, ...]:
+        if self.lines:
+            return self.lines
         if self.count_x < 1 or self.count_y < 1:
             return ()
         return (
@@ -40,15 +43,36 @@ def preview_city(spec: CitySpec, known_style_ids: tuple[str, ...]) -> CityPrevie
     count_y = 0
     extent_x = 0.0
     extent_y = 0.0
-    try:
-        plan = plan_grid(spec)
-    except CityGeneratorError as exc:
-        issues.append(str(exc))
+    lines: tuple[str, ...] = ()
+    if spec.layout_type == LAYOUT_RADIAL:
+        try:
+            from .district import build_district
+            from .random_utils import SeedSet
+
+            district = build_district(spec, SeedSet.from_global(int(spec.global_seed)).layout_seed)
+        except CityGeneratorError as exc:
+            issues.append(str(exc))
+        else:
+            count_x = max(1, district.block_count)
+            count_y = 1
+            extent_x, extent_y = district.extent
+            lines = district.summary
+    elif spec.layout_type != LAYOUT_GRID:
+        issues.append("Layout must be Grid or Radial.")
     else:
-        count_x = plan.count_x
-        count_y = plan.count_y
-        extent_x = plan.extent_x
-        extent_y = plan.extent_y
+        try:
+            plan = plan_grid(spec)
+        except CityGeneratorError as exc:
+            issues.append(str(exc))
+        else:
+            count_x = plan.count_x
+            count_y = plan.count_y
+            extent_x = plan.extent_x
+            extent_y = plan.extent_y
+            if count_x * count_y > 36:
+                issues.append(
+                    f"This grid is {count_x * count_y} blocks. Use at most 36, or larger blocks."
+                )
     if spec.density < 0.0 or spec.density > 1.0:
         issues.append("Density must be from 0 to 1.")
     elif spec.density > 0.0 and not spec.building_types:
@@ -73,6 +97,7 @@ def preview_city(spec: CitySpec, known_style_ids: tuple[str, ...]) -> CityPrevie
         extent_x=extent_x,
         extent_y=extent_y,
         issues=tuple(issues),
+        lines=lines,
     )
 
 

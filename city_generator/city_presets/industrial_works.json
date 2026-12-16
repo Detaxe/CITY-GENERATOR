@@ -1,0 +1,40 @@
+{
+  "kind": "city_generator_setup",
+  "version": 1,
+  "name": "Industrial Works",
+  "description": "Shed roofs, wide bays, and a parking court.",
+  "settings": {
+    "layout_type": "grid",
+    "city_width": 200,
+    "city_length": 180,
+    "block_width": 40,
+    "block_length": 48,
+    "road_width": 8.0,
+    "sidewalk_width": 1.6,
+    "lane_count": 2,
+    "block_variation": 0.4,
+    "density": 0.7,
+    "building_types": [
+      "industrial",
+      "commercial",
+      "office"
+    ],
+    "min_floors": 1,
+    "max_floors": 3,
+    "floor_height": 3.2,
+    "building_variation": 0.45,
+    "style_id": "industrial",
+    "quality": "final",
+    "geometry_detail": "medium",
+    "use_instancing": true,
+    "place_trees": true,
+    "place_lights": true,
+    "place_furniture": true,
+    "road_markings": true,
+    "build_intersections": true,
+    "global_seed": 21,
+    "use_local": true,
+    "use_alleys": true,
+    "place_parking": true
+  }
+}

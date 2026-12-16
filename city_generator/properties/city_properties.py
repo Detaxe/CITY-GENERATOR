@@ -44,12 +44,24 @@ def _update_max_floors(self, context):
         self["min_floors"] = self.max_floors
 
 
+def _preset_items(self, context):
+    from ..core.presets import load_builtin_presets
+
+    items = []
+    for preset in load_builtin_presets():
+        items.append((preset["id"], preset.get("name") or preset["id"], preset.get("description") or ""))
+    if not items:
+        items.append(("none", "None", "No city presets are installed"))
+    return items
+
+
 class CityGeneratorSettings(bpy.types.PropertyGroup):
     layout_type: bpy.props.EnumProperty(
         name="Layout",
-        description="Street pattern. Grid is the layout this version can measure",
+        description="Street pattern. Grid is the measured orthogonal layout. Radial fits rings inside the same city box",
         items=(
             ("grid", "Grid", "Rectangular blocks separated by straight streets"),
+            ("radial", "Radial", "Ring roads and spokes around a plaza"),
         ),
         default="grid",
     )
@@ -134,6 +146,21 @@ class CityGeneratorSettings(bpy.types.PropertyGroup):
         description="Build a junction where streets meet, with its own mesh",
         default=True,
     )
+    use_local: bpy.props.BoolProperty(
+        name="Local Streets",
+        description="Use a narrower local street inside the same corridor on some internal roads",
+        default=True,
+    )
+    use_alleys: bpy.props.BoolProperty(
+        name="Alleys",
+        description="Cut alleys out of larger blocks. They stop at the surrounding carriageway",
+        default=True,
+    )
+    place_parking: bpy.props.BoolProperty(
+        name="Parking",
+        description="Reserve one wide parcel as a parking lot",
+        default=True,
+    )
     use_residential: bpy.props.BoolProperty(
         name="Residential",
         description="Place residential buildings on parcels",
@@ -147,6 +174,16 @@ class CityGeneratorSettings(bpy.types.PropertyGroup):
     use_office: bpy.props.BoolProperty(
         name="Office",
         description="Place office buildings on parcels",
+        default=True,
+    )
+    use_industrial: bpy.props.BoolProperty(
+        name="Industrial",
+        description="Place industrial buildings on parcels",
+        default=True,
+    )
+    use_mixed: bpy.props.BoolProperty(
+        name="Mixed Use",
+        description="Place mixed-use buildings with a shopfront and housing above",
         default=True,
     )
     min_floors: bpy.props.IntProperty(
@@ -167,7 +204,7 @@ class CityGeneratorSettings(bpy.types.PropertyGroup):
     )
     floor_height: bpy.props.FloatProperty(
         name="Floor Height",
-        description="Height of a typical floor, in meters",
+        description="Scales the style floor height. 3.2 m keeps the style as designed",
         default=FLOOR_HEIGHT,
         min=2.2,
         max=8.0,
@@ -231,8 +268,8 @@ class CityGeneratorSettings(bpy.types.PropertyGroup):
     )
     place_furniture: bpy.props.BoolProperty(
         name="Street Furniture",
-        description="Place benches and small street props when the environment stage runs",
-        default=False,
+        description="Place benches, signs, fences, and stops",
+        default=True,
     )
     global_seed: bpy.props.IntProperty(
         name="Global Seed",
@@ -240,4 +277,15 @@ class CityGeneratorSettings(bpy.types.PropertyGroup):
         default=GLOBAL_SEED,
         min=0,
         max=2**31 - 1,
+    )
+    status_message: bpy.props.StringProperty(
+        name="Status",
+        description="Result of the last city operation",
+        default="",
+        options={"SKIP_SAVE"},
+    )
+    preset_id: bpy.props.EnumProperty(
+        name="Preset",
+        description="A shipped city setup. Load Preset copies it into this scene",
+        items=_preset_items,
     )

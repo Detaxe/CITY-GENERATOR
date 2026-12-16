@@ -72,7 +72,17 @@ class TestBlenderAddon(unittest.TestCase):
         }
         self.assertEqual(
             operator_ids,
-            {"city_generator.randomize_seed", "city_generator.clear_city"},
+            {
+                "city_generator.randomize_seed",
+                "city_generator.clear_city",
+                "city_generator.generate_city",
+                "city_generator.regenerate_city",
+                "city_generator.apply_preset",
+                "city_generator.save_preset",
+                "city_generator.load_preset",
+                "city_generator.lock_buildings",
+                "city_generator.unlock_buildings",
+            },
         )
 
         from city_generator.core.preview import preview_city
@@ -240,6 +250,77 @@ class TestBlenderAddon(unittest.TestCase):
         self.assertTrue(is_generated(other_root))
         self.assertIn(other_name, [col.name for col in other.collection.children])
 
+    def test_generate_repeats_and_keeps_user_objects(self):
+        from city_generator.core.scene_layout import ROLE_KEY
+        from city_generator.core.scene_manager import is_generated
+
+        scene = bpy.context.scene
+        mesh = bpy.data.meshes.new("CGTEST_ArtistMesh")
+        cube = bpy.data.objects.new("CGTEST_ArtistCube", mesh)
+        scene.collection.objects.link(cube)
+        settings = scene.city_generator
+        settings.global_seed = 1
+        settings.quality = "preview"
+        settings.geometry_detail = "low"
+        self.assertEqual(set(bpy.ops.city_generator.generate_city()), {"FINISHED"})
+        self.assertIn("City_Generated", scene.collection.children)
+        roads = [
+            obj
+            for obj in scene.objects
+            if is_generated(obj) and obj.get(ROLE_KEY) == "roads" and obj.type == "MESH"
+        ]
+        self.assertTrue(roads)
+        self.assertGreater(len(roads[0].data.polygons), 6)
+        first = _mesh_signature(roads[0])
+        buildings = [
+            obj
+            for obj in scene.objects
+            if is_generated(obj) and obj.get("city_generator_parcel")
+        ]
+        self.assertGreaterEqual(len(buildings), 4)
+        self.assertGreater(len(buildings[0].data.polygons), 24)
+        self.assertGreaterEqual(len(buildings[0].data.materials), 2)
+        kinds = {obj.get("city_generator_kind") for obj in buildings}
+        self.assertGreaterEqual(len(kinds), 2)
+        trees = [obj for obj in scene.objects if is_generated(obj) and obj.get(ROLE_KEY) == "vegetation"]
+        self.assertGreaterEqual(len(trees), 2)
+        self.assertEqual(trees[0].data, trees[1].data)
+
+        settings.global_seed = 99
+        self.assertEqual(set(bpy.ops.city_generator.regenerate_city(scope="buildings")), {"FINISHED"})
+        roads_after = [
+            obj
+            for obj in scene.objects
+            if is_generated(obj) and obj.get(ROLE_KEY) == "roads" and obj.type == "MESH"
+        ]
+        self.assertEqual(_mesh_signature(roads_after[0]), first)
+
+        settings.global_seed = 1
+        self.assertEqual(set(bpy.ops.city_generator.generate_city()), {"FINISHED"})
+        roads_repeat = [
+            obj
+            for obj in scene.objects
+            if is_generated(obj) and obj.get(ROLE_KEY) == "roads" and obj.type == "MESH"
+        ]
+        self.assertEqual(_mesh_signature(roads_repeat[0]), first)
+
+        preset_path = Path("/tmp/cg-preset-test.json")
+        self.assertEqual(set(bpy.ops.city_generator.save_preset(filepath=str(preset_path))), {"FINISHED"})
+        settings.city_width = 80.0
+        self.assertEqual(set(bpy.ops.city_generator.load_preset(filepath=str(preset_path))), {"FINISHED"})
+        self.assertEqual(settings.city_width, 120.0)
+        preset_path.write_text('{"kind": "not-a-city"}\n', encoding="utf-8")
+        with self.assertRaises(RuntimeError):
+            bpy.ops.city_generator.load_preset(filepath=str(preset_path))
+        self.assertEqual(settings.city_width, 120.0)
+        settings.preset_id = "radial_core"
+        self.assertEqual(set(bpy.ops.city_generator.apply_preset()), {"FINISHED"})
+        self.assertEqual(settings.layout_type, "radial")
+
+        self.assertEqual(set(bpy.ops.city_generator.clear_city()), {"FINISHED"})
+        self.assertIn("CGTEST_ArtistCube", scene.objects)
+        self.assertFalse(any(is_generated(obj) for obj in scene.objects))
+
     def _role(self, scene, role):
         for col in scene.collection.children_recursive:
             if col.get("city_generator_owned") and col.get("city_generator_role") == role:
@@ -268,6 +349,10 @@ class TestBlenderAddon(unittest.TestCase):
         for curve in list(bpy.data.curves):
             if curve.name.startswith("CGTEST_") and curve.users == 0:
                 bpy.data.curves.remove(curve)
+
+
+def _mesh_signature(obj) -> tuple:
+    return tuple((round(vertex.co.x, 4), round(vertex.co.y, 4), round(vertex.co.z, 4)) for vertex in obj.data.vertices)
 
 
 if __name__ == "__main__":

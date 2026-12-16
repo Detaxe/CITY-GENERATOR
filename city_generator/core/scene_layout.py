@@ -22,7 +22,7 @@ ROOT_ROLE = "root"
 CHILDREN = {
     "root": ("infrastructure", "blocks", "buildings", "vegetation", "street_props"),
     "infrastructure": ("roads", "sidewalks", "intersections"),
-    "buildings": ("residential", "commercial", "office", "industrial"),
+    "buildings": ("residential", "commercial", "office", "industrial", "mixed_use"),
 }
 
 PREFERRED_NAMES = {
@@ -37,6 +37,7 @@ PREFERRED_NAMES = {
     "commercial": "Commercial",
     "office": "Office",
     "industrial": "Industrial",
+    "mixed_use": "Mixed_Use",
     "vegetation": "Vegetation",
     "street_props": "Street_Props",
 }

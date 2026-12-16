@@ -11,8 +11,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-BUILDING_TYPES = ("residential", "commercial", "office")
+BUILDING_TYPES = ("residential", "commercial", "office", "industrial", "mixed")
 LAYOUT_GRID = "grid"
+LAYOUT_RADIAL = "radial"
+LAYOUTS = (LAYOUT_GRID, LAYOUT_RADIAL)
+ROAD_CLASSES = ("main", "secondary", "local", "alley")
 QUALITIES = ("preview", "final")
 GEOMETRY_DETAILS = ("low", "medium", "high")
 
@@ -46,3 +49,6 @@ class CitySpec:
     road_markings: bool
     build_intersections: bool
     global_seed: int
+    use_local: bool = True
+    use_alleys: bool = True
+    place_parking: bool = True

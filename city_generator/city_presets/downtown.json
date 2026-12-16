@@ -1,0 +1,42 @@
+{
+  "kind": "city_generator_setup",
+  "version": 1,
+  "name": "Downtown",
+  "description": "Dense modern blocks with mixed streets, shops, and offices.",
+  "settings": {
+    "layout_type": "grid",
+    "city_width": 180,
+    "city_length": 180,
+    "block_width": 32.0,
+    "block_length": 40.0,
+    "road_width": 8.0,
+    "sidewalk_width": 2.0,
+    "lane_count": 2,
+    "block_variation": 0.62,
+    "density": 0.92,
+    "building_types": [
+      "residential",
+      "commercial",
+      "office",
+      "industrial",
+      "mixed"
+    ],
+    "min_floors": 4,
+    "max_floors": 10,
+    "floor_height": 3.2,
+    "building_variation": 0.7,
+    "style_id": "modern",
+    "quality": "final",
+    "geometry_detail": "high",
+    "use_instancing": true,
+    "place_trees": true,
+    "place_lights": true,
+    "place_furniture": true,
+    "road_markings": true,
+    "build_intersections": true,
+    "global_seed": 3,
+    "use_local": true,
+    "use_alleys": true,
+    "place_parking": true
+  }
+}

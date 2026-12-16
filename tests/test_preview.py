@@ -105,7 +105,7 @@ class TestSceneContract(unittest.TestCase):
         self.assertEqual(CHILDREN["infrastructure"], ("roads", "sidewalks", "intersections"))
         self.assertEqual(
             CHILDREN["buildings"],
-            ("residential", "commercial", "office", "industrial"),
+            ("residential", "commercial", "office", "industrial", "mixed_use"),
         )
         self.assertEqual(len(all_roles()), len(PREFERRED_NAMES))
         self.assertEqual(set(all_roles()), set(PREFERRED_NAMES))
